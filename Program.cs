@@ -38,12 +38,17 @@ class Program
         client.MessageReceived += async msg =>
         {
             Console.WriteLine("Evento recebido");
-
             if (msg.Author.IsBot) return;
+            var basic = new basicFunction();
+
+            basic.Respostas_automaticas(msg);
 
             Console.WriteLine($"Mensagem: {msg.Content}");
+            if (msg.Content == "!ping")
+            {
+                basic.ping(msg);
+            }
 
-            await msg.Channel.SendMessageAsync("Recebi sua mensagem");
         };
 
         await client.LoginAsync(TokenType.Bot, token);
