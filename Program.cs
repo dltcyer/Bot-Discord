@@ -2,6 +2,7 @@
 using Discord.WebSocket;
 using System;
 using System.Threading.Tasks;
+using System.Collections.Generic;
 
 class Program
 {
@@ -29,28 +30,44 @@ class Program
             return Task.CompletedTask;
         };
 
-        client.Ready += () =>
+        var commands = new List<ApplicationCommandProperties>
+        {
+            new SlashCommandBuilder()
+                .WithName("ping")
+                .WithDescription("Responde pong")
+                .Build()
+        };
+
+        client.Ready += async () =>
         {
             Console.WriteLine("Bot conectado e pronto");
-            return Task.CompletedTask;
+            await client.Rest.BulkOverwriteGlobalCommands(commands.ToArray());
         };
 
         client.MessageReceived += async msg =>
         {
-            Console.WriteLine("Evento recebido");
             if (msg.Author.IsBot) return;
+
             var basic = new basicFunction();
-
             basic.Respostas_automaticas(msg);
-
-            Console.WriteLine($"Mensagem: {msg.Content}");
-            if (msg.Content == "!ping")
-            {
-                basic.ping(msg);
-            }
-
         };
 
+        client.MessageReceived += async command =>
+        {
+            if (command.Content == "!ping")
+            {
+                var basic = new basicFunction();
+                basic.ping(command);
+            }
+        };
+        client.MessageReceived += async command =>
+             {
+                 if (command.Content == "!limpar")
+                 {
+                     var basic = new basicFunction();
+                     await basic.limpar(command);
+                 }
+             };
         await client.LoginAsync(TokenType.Bot, token);
         await client.StartAsync();
 
