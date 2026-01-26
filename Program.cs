@@ -8,6 +8,8 @@ class Program
 {
     static async Task Main()
     {
+        var basic = new basicFunction();
+
         var token = Environment.GetEnvironmentVariable("DISCORD_TOKEN");
 
         if (string.IsNullOrWhiteSpace(token))
@@ -47,16 +49,17 @@ class Program
         client.MessageReceived += async msg =>
         {
             if (msg.Author.IsBot) return;
-
-            var basic = new basicFunction();
             basic.Respostas_automaticas(msg);
         };
 
         client.MessageReceived += async command =>
         {
+            if (command.Content == "!cmds")
+            {
+                basic.cmds(command);
+            }
             if (command.Content == "!ping")
             {
-                var basic = new basicFunction();
                 basic.ping(command);
             }
         };
